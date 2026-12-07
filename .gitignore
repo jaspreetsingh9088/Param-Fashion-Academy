@@ -3,3 +3,5 @@ data/*.json
 data/*.tmp
 data/.write.lock
 .DS_Store
+config.bat
+node_modules
