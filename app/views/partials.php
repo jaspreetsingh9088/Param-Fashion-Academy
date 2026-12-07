@@ -36,8 +36,13 @@ function part_faq(array $faqs, string $title = 'Frequently asked questions'): st
     if (!$faqs) return '';
     ob_start(); ?>
 <section class="band" id="faq" aria-labelledby="faq-h">
-  <div class="wrap narrow">
-    <h2 id="faq-h"><?= e($title) ?></h2>
+  <div class="wrap faqgrid">
+    <div>
+      <span class="kicker">FAQ</span>
+      <h2 id="faq-h"><?= e($title) ?></h2>
+      <p class="lede">Can't find your answer? Call or WhatsApp us and we'll explain everything.</p>
+      <div class="acts"><a class="btn sec sm" href="<?= e(tel_link(setting('phone'))) ?>">Call <?= e(pretty_phone(setting('phone'))) ?></a></div>
+    </div>
     <div class="faqs">
       <?php foreach ($faqs as $f): ?>
       <details><summary><?= e($f['q']) ?></summary><p><?= e($f['a']) ?></p></details>
@@ -66,12 +71,27 @@ function part_cta(string $title = 'Ready to start learning?', string $text = '')
 function part_course_card(array $c, bool $eager = false): string {
     ob_start(); ?>
 <article class="ccard">
+  <a href="<?= e(url('/courses/' . $c['slug'])) ?>" class="ci" tabindex="-1" aria-hidden="true"><?= picture($c['image'] ?? '', $c['title'], '', !$eager) ?></a>
+  <?php if (!empty($c['level'])): ?><span class="pill"><?= e($c['level']) ?></span><?php endif; ?>
+  <h3><a href="<?= e(url('/courses/' . $c['slug'])) ?>"><?= e($c['title']) ?></a></h3>
+  <p><?= e($c['summary'] ?? '') ?></p>
+  <a class="arrow" href="<?= e(url('/courses/' . $c['slug'])) ?>">View course<span class="sr"> details for <?= e($c['title']) ?></span> →</a>
+</article>
+<?php return (string)ob_get_clean();
+}
+
+/** Full-width course row: photo bleeds to the screen edge, alternating sides. */
+function part_course_row(array $c, bool $eager = false): string {
+    $learn = array_slice(array_filter(array_map('trim', explode("\n", $c['learn'] ?? ''))), 0, 4);
+    ob_start(); ?>
+<article class="crow">
   <a href="<?= e(url('/courses/' . $c['slug'])) ?>" class="cimg" tabindex="-1" aria-hidden="true"><?= picture($c['image'] ?? '', $c['title'], '', !$eager) ?></a>
   <div class="cbody">
     <?php if (!empty($c['level'])): ?><span class="pill"><?= e($c['level']) ?></span><?php endif; ?>
     <h3><a href="<?= e(url('/courses/' . $c['slug'])) ?>"><?= e($c['title']) ?></a></h3>
     <p><?= e($c['summary'] ?? '') ?></p>
-    <a class="more" href="<?= e(url('/courses/' . $c['slug'])) ?>">View course details<span class="sr"> for <?= e($c['title']) ?></span> →</a>
+    <?php if ($learn): ?><ul><?php foreach ($learn as $l): ?><li><?= e($l) ?></li><?php endforeach; ?></ul><?php endif; ?>
+    <a class="btn sec sm" href="<?= e(url('/courses/' . $c['slug'])) ?>">Course details<span class="sr"> for <?= e($c['title']) ?></span> →</a>
   </div>
 </article>
 <?php return (string)ob_get_clean();
@@ -104,18 +124,17 @@ function part_gallery_tile(array $g): string {
 
 function part_page_hero(string $heading, string $intro, string $image = '', string $alt = ''): string {
     ob_start(); ?>
-<section class="phero band">
-  <div class="wrap <?= $image ? 'phgrid' : '' ?>">
-    <div>
-      <h1><?= e($heading) ?></h1>
-      <?php if ($intro): ?><p class="lede"><?= e($intro) ?></p><?php endif; ?>
-      <div class="acts">
-        <a class="btn pri" href="<?= e(tel_link(setting('phone'))) ?>">Call <?= e(pretty_phone(setting('phone'))) ?></a>
-        <a class="btn sec" href="<?= e(url('/contact')) ?>#enquiry">Send enquiry</a>
-      </div>
+<section class="phero<?= $image ? '' : ' noimg' ?>">
+  <div class="phtxt">
+    <!--CRUMBS-->
+    <h1><?= e($heading) ?></h1>
+    <?php if ($intro): ?><p class="lede"><?= e($intro) ?></p><?php endif; ?>
+    <div class="acts">
+      <a class="btn pri" href="<?= e(tel_link(setting('phone'))) ?>">Call <?= e(pretty_phone(setting('phone'))) ?></a>
+      <a class="btn sec" href="<?= e(url('/contact')) ?>#enquiry">Send enquiry</a>
     </div>
-    <?php if ($image): ?><div class="phimg"><?= picture($image, $alt ?: $heading, '', false) ?></div><?php endif; ?>
   </div>
+  <?php if ($image): ?><div class="phimg"><?= picture($image, $alt ?: $heading, '', false) ?></div><?php endif; ?>
 </section>
 <?php return (string)ob_get_clean();
 }

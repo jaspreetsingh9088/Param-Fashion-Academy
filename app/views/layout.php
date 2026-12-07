@@ -8,11 +8,11 @@ $courses = array_values(array_filter(coll_all('courses'), fn($c) => ($c['status'
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?= seo_head($meta) ?>
-<meta name="theme-color" content="#c2185b">
+<meta name="theme-color" content="#140c16">
 <link rel="icon" href="<?= e(url('assets/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(asset('assets/css/site.css')) ?>">
 </head>
 <body>
@@ -21,7 +21,7 @@ $courses = array_values(array_filter(coll_all('courses'), fn($c) => ($c['status'
 <div class="announce"><span class="dot" aria-hidden="true"></span><?= e($ann) ?> · <a href="<?= e(tel_link(setting('phone'))) ?>">Call <?= e(pretty_phone(setting('phone'))) ?></a></div>
 <?php endif; ?>
 <header class="site-head">
-  <div class="wrap bar">
+  <div class="bar">
     <a class="brand" href="<?= e(url('/')) ?>" aria-label="<?= e(setting('site_name')) ?> home">
       <?php if ($logo = setting('logo')): ?><img src="<?= e(upload_url($logo)) ?>" alt="" width="40" height="40"><?php endif; ?>
       <span><b><?= e(setting('site_name')) ?></b><small>&amp; Param Boutique · <?= e(setting('city')) ?></small></span>
@@ -39,18 +39,26 @@ $courses = array_values(array_filter(coll_all('courses'), fn($c) => ($c['status'
 </header>
 
 <main id="main">
-<?php if (!empty($meta['breadcrumbs']) && count($meta['breadcrumbs']) > 1): ?>
-<nav class="crumbs wrap" aria-label="Breadcrumb"><ol>
-<?php foreach ($meta['breadcrumbs'] as $i => [$n, $pth]): ?>
-  <li><?php if ($i < count($meta['breadcrumbs']) - 1): ?><a href="<?= e(url($pth)) ?>"><?= e($n) ?></a><?php else: ?><span aria-current="page"><?= e($n) ?></span><?php endif; ?></li>
-<?php endforeach; ?>
-</ol></nav>
-<?php endif; ?>
+<?php
+$crumbs = '';
+if (!empty($meta['breadcrumbs']) && count($meta['breadcrumbs']) > 1) {
+    $crumbs = '<nav class="crumbs" aria-label="Breadcrumb"><ol>';
+    foreach ($meta['breadcrumbs'] as $i => [$n, $pth]) {
+        $crumbs .= '<li>' . ($i < count($meta['breadcrumbs']) - 1 ? '<a href="' . e(url($pth)) . '">' . e($n) . '</a>' : '<span aria-current="page">' . e($n) . '</span>') . '</li>';
+    }
+    $crumbs .= '</ol></nav>';
+}
+if (strpos($body, '<!--CRUMBS-->') !== false) $body = str_replace('<!--CRUMBS-->', $crumbs, $body);
+elseif ($crumbs) echo '<div class="wrap">' . $crumbs . '</div>';
+?>
 <?= $body ?>
 </main>
 
 <footer class="site-foot">
-  <div class="wrap fgrid">
+  <div class="wrap">
+  <p class="fbig">Learn the craft inside a <em>working boutique</em> in <?= e(setting('city')) ?>.</p>
+  <div class="acts" style="margin:-24px 0 56px"><a class="btn pri" href="<?= e(url('/contact')) ?>#enquiry">Enquire about admission</a><a class="btn sec" style="border-color:#ffffff59;color:#fff" href="<?= e(tel_link(setting('phone'))) ?>">Call <?= e(pretty_phone(setting('phone'))) ?></a></div>
+  <div class="fgrid">
     <div>
       <p class="fbrand"><?= e(setting('site_name')) ?></p>
       <p><?= e(setting('tagline')) ?>. Classes run inside Param Boutique, where real suits are stitched every day.</p>
@@ -81,7 +89,8 @@ $courses = array_values(array_filter(coll_all('courses'), fn($c) => ($c['status'
       <p><a href="<?= e(setting('map_link')) ?>" rel="noopener" target="_blank">Get directions →</a></p>
     </div>
   </div>
-  <div class="wrap fbase"><span>© <?= date('Y') ?> <?= e(setting('site_name')) ?>. All rights reserved.</span><span><?= e(setting('address.city')) ?>, Punjab</span></div>
+  <div class="fbase"><span>© <?= date('Y') ?> <?= e(setting('site_name')) ?>. All rights reserved.</span><span><?= e(setting('address.city')) ?>, Punjab</span></div>
+  </div>
 </footer>
 
 <div class="dock" aria-label="Quick contact">

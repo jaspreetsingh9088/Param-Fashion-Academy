@@ -1,6 +1,6 @@
 <?php require_once __DIR__ . '/partials.php'; ?>
-<section class="phero band"><div class="wrap"><h1><?= e($p['heading'] ?? 'Contact') ?></h1><p class="lede"><?= e($p['intro'] ?? '') ?></p></div></section>
-<section class="band pt0">
+<section class="phero noimg"><div class="phtxt"><!--CRUMBS--><h1><?= e($p['heading'] ?? 'Contact') ?></h1><p class="lede"><?= e($p['intro'] ?? '') ?></p></div></section>
+<section class="band">
   <div class="wrap split top">
     <div>
       <div class="cinfo">
@@ -13,6 +13,7 @@
           <?php if ($h = setting('hours')): ?><p><?= nl2br(e($h)) ?></p><?php endif; ?>
           <p><a class="btn sec sm" href="<?= e(setting('map_link')) ?>" target="_blank" rel="noopener">Get directions</a></p></div>
         <?php if ($em = setting('email')): ?><div><h2>Email</h2><p><a href="mailto:<?= e($em) ?>"><?= e($em) ?></a></p></div><?php endif; ?>
+        <?php if (!empty($p['body'])): ?><div class="prose"><?= content_html($p['body']) ?></div><?php endif; ?>
       </div>
       <?php if ($embed = setting('map_embed')): ?><div class="map"><iframe src="<?= e($embed) ?>" title="Map to <?= e(setting('site_name')) ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><?php endif; ?>
     </div>
@@ -21,7 +22,7 @@
         <div class="ok" role="status"><h2>Thank you!</h2><p>Your enquiry has been received. Our team will call you soon. For a quicker reply, message us on WhatsApp.</p>
         <p><a class="btn wa" href="<?= e(wa_link('Sat Sri Akal! I just sent an enquiry on your website.')) ?>" rel="noopener">Open WhatsApp</a></p></div>
       <?php else: ?>
-        <h2>Send an enquiry</h2>
+        <span class="kicker">Enquiry</span><h2 style="font-size:clamp(28px,2.6vw,40px)">Send an enquiry</h2>
         <?= part_enquiry_form($courses, $old, $errors, 'contact') ?>
       <?php endif; ?>
     </div>
