@@ -4,6 +4,25 @@ A fast, SEO-ready website for **Param Fashion Academy & Param Boutique, Dera Bas
 
 ---
 
+## Option A – Vercel (free) + Upstash Redis
+
+The site runs on Vercel using the community PHP runtime (`vercel.json`). Because Vercel has no permanent disk, content, enquiries, logins and new photos are stored in **Upstash Redis** (free tier).
+
+1. Go to **vercel.com → Add New → Project**, import the GitHub repo `Param-Fashion-Academy`. Framework preset: **Other**. Leave build settings empty. Click **Deploy**.
+2. In the project: **Storage → Create / Connect → Upstash (Redis)** → free plan → connect it to this project (all environments). This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
+3. **Deployments → Redeploy** so the new variables are used.
+4. Open `https://your-project.vercel.app/admin` and create your admin login.
+5. Add your own domain in **Settings → Domains**, then set **Website address** in admin → Business info.
+
+Notes for Vercel:
+- Photos are resized in the browser before upload (Vercel's PHP has no image library and accepts about 4.5 MB per upload).
+- Public pages are cached by Vercel's CDN for 60 seconds, so admin changes appear within a minute.
+- "Email me new enquiries" does not work on Vercel (no mail server). Check the Enquiries page or use WhatsApp.
+
+## Option B – normal PHP hosting (Hostinger, GoDaddy, cPanel)
+
+Everything is stored in files; no database or setup needed. Follow sections 1–2 below.
+
 ## 1. Requirements
 
 Any normal shared hosting works (Hostinger, GoDaddy, Bluehost, BigRock, etc.):
@@ -77,12 +96,14 @@ Hashed passwords, CSRF protection on every form, login lock after 8 wrong attemp
 
 ## 8. Backups
 
-Download the `data/` and `uploads/` folders from File Manager once a month. That is your whole website content.
+- PHP hosting: download the `data/` and `uploads/` folders once a month.
+- Vercel: Upstash keeps your data; you can also use Upstash's backup feature in its console.
 
 ## Folder structure
 
 ```
 index.php        public router
+api/index.php    Vercel entry point (vercel.json routes everything here)
 admin/           admin panel
 app/             code + page templates (blocked from web)
 assets/          CSS, JS, favicon

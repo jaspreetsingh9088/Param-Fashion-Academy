@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+define('IS_ADMIN', true);
 require dirname(__DIR__) . '/app/bootstrap.php';
 require __DIR__ . '/lib.php';
 require __DIR__ . '/sections.php';

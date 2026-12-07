@@ -33,7 +33,9 @@ function asset(string $p): string {
 function upload_url(string $file): string {
     if ($file === '') return '';
     if (preg_match('#^https?://#', $file)) return $file;
-    return url('uploads/' . basename($file));
+    $f = basename($file);
+    if (kv_enabled() && !is_file(UPLOADS . '/' . $f)) return url('media/' . $f);
+    return url('uploads/' . $f);
 }
 
 function slugify(string $s): string {
@@ -99,7 +101,7 @@ function picture(string $file, string $alt, string $class = '', bool $lazy = tru
     if ($file === '') return '';
     $src = upload_url($file);
     $webp = preg_replace('/\.(jpe?g|png)$/i', '.webp', basename($file));
-    $dim = @getimagesize(UPLOADS . '/' . basename($file));
+    $dim = image_dims($file);
     $wh = $dim ? ' width="' . $dim[0] . '" height="' . $dim[1] . '"' : '';
     $img = '<img src="' . e($src) . '" alt="' . e($alt) . '"' . $wh . ($class ? ' class="' . e($class) . '"' : '') . ($lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"') . $extra . '>';
     if ($webp !== basename($file) && is_file(UPLOADS . '/' . $webp)) {

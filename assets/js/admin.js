@@ -5,6 +5,42 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var P = window.PFA || {};
 
+  /* ---------- resize photos in the browser before upload ---------- */
+  // Phone photos are often 3-8 MB; Vercel accepts ~4.5 MB per request and its PHP has no image library.
+  function shrink(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+      var max = 1600, w = bmp.width, h = bmp.height;
+      if (w <= max && file.size < 1200000) return file;
+      if (w > max) { h = Math.round(h * max / w); w = max; }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var ctx = c.getContext('2d');
+      if (file.type !== 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+      ctx.drawImage(bmp, 0, 0, w, h);
+      return new Promise(function (res) {
+        c.toBlob(function (b) { res(b ? new File([b], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.82);
+      });
+    }).catch(function () { return file; });
+  }
+  $$('input[type=file][accept^="image"]').forEach(function (inp) {
+    if (inp.hasAttribute('data-modal-upload')) return;
+    inp.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(inp.files || []);
+      if (!files.length || !window.DataTransfer) return;
+      var form = inp.form, btns = form ? $$('button', form) : [];
+      btns.forEach(function (b) { b.disabled = true; });
+      var note = inp.parentNode.querySelector('.shrinknote') || document.createElement('small');
+      note.className = 'help shrinknote'; note.textContent = 'Preparing ' + files.length + ' photo(s)…'; inp.parentNode.appendChild(note);
+      Promise.all(files.map(shrink)).then(function (out) {
+        var dt = new DataTransfer(); var total = 0;
+        out.forEach(function (f) { dt.items.add(f); total += f.size; });
+        inp.files = dt.files;
+        note.textContent = out.length + ' photo(s) ready, ' + Math.round(total / 1024) + ' KB' + (total > 4000000 ? ' – too large for one upload, please select fewer photos' : '');
+        btns.forEach(function (b) { b.disabled = total > 4000000 && b.type !== 'button'; });
+      });
+    });
+  });
+
   /* ---------- media modal ---------- */
   var modal = $('#mediaModal'), onPick = null;
   function openPicker(cb) {
@@ -28,8 +64,9 @@
   if (up) up.addEventListener('change', function () {
     if (!up.files[0]) return;
     var st = $('[data-up-status]', modal); st.textContent = 'Uploading…';
-    var fd = new FormData(); fd.append('file', up.files[0]); fd.append('_csrf', P.csrf); fd.append('ajax', '1');
-    fetch(P.upload, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (res) {
+    shrink(up.files[0]).then(function (file) {
+    var fd = new FormData(); fd.append('file', file); fd.append('_csrf', P.csrf); fd.append('ajax', '1');
+    return fetch(P.upload, { method: 'POST', body: fd, credentials: 'same-origin' }); }).then(function (r) { return r.json(); }).then(function (res) {
       up.value = '';
       if (!res.ok) { st.textContent = res.error || 'Upload failed'; return; }
       st.textContent = 'Uploaded.'; modal.close(); if (onPick) onPick({ file: res.file, url: res.url });

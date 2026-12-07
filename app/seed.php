@@ -2,7 +2,7 @@
 /** First-run content. Everything here is editable later from /admin. */
 
 function seed_install(): void {
-    if (!is_dir(DATA)) mkdir(DATA, 0755, true);
+    if (!kv_enabled() && !is_dir(DATA)) mkdir(DATA, 0755, true);
     $now = date('c');
 
     store_put('settings', [
@@ -54,7 +54,7 @@ function seed_install(): void {
         ['id' => 'r1', 'from' => '/faq', 'to' => '/admissions', 'code' => 301],
         ['id' => 'r2', 'from' => '/home', 'to' => '/', 'code' => 301],
     ]);
-    foreach (glob(UPLOADS . '/*.jpg') ?: [] as $f) ensure_webp(basename($f));
+    if (is_writable(UPLOADS)) foreach (glob(UPLOADS . '/*.jpg') ?: [] as $f) ensure_webp(basename($f));
 }
 
 function seed_faqs(): array {

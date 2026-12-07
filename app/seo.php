@@ -42,7 +42,7 @@ function seo_head(array $m): string {
     $h[] = '<meta property="og:url" content="' . e($canonical) . '">';
     if ($img) {
         $h[] = '<meta property="og:image" content="' . e($img) . '">';
-        $dim = $imgFile ? @getimagesize(UPLOADS . '/' . basename($imgFile)) : false;
+        $dim = $imgFile ? image_dims($imgFile) : null;
         if ($dim) { $h[] = '<meta property="og:image:width" content="' . $dim[0] . '">'; $h[] = '<meta property="og:image:height" content="' . $dim[1] . '">'; }
     }
     if ($type === 'article') {

@@ -6,6 +6,12 @@ function render_page(array $meta, string $body, int $status = 200): void {
     header('Content-Type: text/html; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
+    // Let Vercel's CDN cache public pages briefly (admin edits show within a minute)
+    if ($status === 200 && $_SERVER['REQUEST_METHOD'] === 'GET' && empty($_GET) && session_status() !== PHP_SESSION_ACTIVE) {
+        header('Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+    } else {
+        header('Cache-Control: no-store');
+    }
     echo view('layout', ['meta' => $meta, 'body' => $body]);
 }
 function page_data(string $id): array { return store_get('pages', [])[$id] ?? []; }

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Built-in PHP dev server: serve real files directly (Apache uses .htaccess instead)
-if (PHP_SAPI === 'cli-server') {
+if (PHP_SAPI === 'cli-server' && !defined('VERCEL_ENTRY')) {
     $f = __DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     if (is_file($f) && !preg_match('#/(data|app)/#', $f) && !str_ends_with($f, '.php')) return false;
     if (preg_match('#^/admin/?(\?|$)#', $_SERVER['REQUEST_URI'])) { $_SERVER['SCRIPT_NAME'] = '/admin/index.php'; require __DIR__ . '/admin/index.php'; return true; }
@@ -43,6 +43,7 @@ $routes = [
     '#^/contact$#' => 'page_contact',
     '#^/privacy-policy$#' => fn() => page_static('privacy'),
     '#^/sitemap\.xml$#' => function () { header('Content-Type: application/xml; charset=utf-8'); echo render_sitemap(); },
+    '#^/media/([a-z0-9._-]+)$#' => 'serve_media',
     '#^/robots\.txt$#' => function () { header('Content-Type: text/plain; charset=utf-8'); echo render_robots(); },
 ];
 

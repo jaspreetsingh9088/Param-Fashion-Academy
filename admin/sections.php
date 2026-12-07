@@ -255,7 +255,7 @@ function sec_gallery(string $a): void {
     <?= f_select('category', 'Category', 'Students', array_combine($cats, $cats)) ?>
     <?= f_text('link', 'Instagram reel link (optional)', '', ['placeholder' => 'https://www.instagram.com/reel/...']) ?>
     <?= f_text('alt', 'Alt text for Google', '', ['placeholder' => 'Describe the photo, e.g. student stitching a kurta in Dera Bassi']) ?>
-    <div><button class="btn pri">Upload</button><small class="help">Photos are resized and a fast WebP copy is made automatically.</small></div>
+    <div><button class="btn pri">Upload</button><small class="help">Photos are resized automatically before upload, so phone photos are fine.</small></div>
   </form>
 </section>
 <form method="post" action="<?= e(aurl('gallery', ['a' => 'save'])) ?>">
@@ -295,7 +295,8 @@ function sec_media(string $a): void {
     if ($a === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $f = basename((string)$_POST['file']);
         if ($where = image_in_use($f)) flash('This image is used in: ' . implode(', ', $where) . '. Replace it there first.', 'bad');
-        else { delete_upload($f); flash('Image deleted.'); }
+        elseif (delete_upload($f)) flash('Image deleted.');
+        else flash('This photo came with the website and cannot be deleted here. It is simply not used if you remove it from pages and the gallery.', 'bad');
         redirect(aurl('media'));
     }
     $files = list_uploads();
@@ -303,9 +304,9 @@ function sec_media(string $a): void {
 <section class="panel"><form method="post" enctype="multipart/form-data" action="<?= e(aurl('media', ['a' => 'upload'])) ?>" class="inline"><?= csrf_field() ?>
   <input type="file" name="file" accept="image/*" required><button class="btn pri sm">Upload image</button><small class="help">JPG, PNG, WebP or GIF up to 8 MB. Large photos are resized to 1600px wide.</small></form></section>
 <div class="medgrid">
-<?php foreach ($files as $f): $used = image_in_use($f['file']); ?>
+<?php foreach ($files as $f): $used = image_in_use($f['file']) || !empty($f['bundled']); ?>
   <figure class="med"><img src="<?= e(upload_url($f['file'])) ?>" alt="" loading="lazy">
-  <figcaption><span title="<?= e($f['file']) ?>"><?= e($f['file']) ?></span><small><?= round($f['size'] / 1024) ?> KB<?= $used ? ' · in use' : '' ?></small>
+  <figcaption><span title="<?= e($f['file']) ?>"><?= e($f['file']) ?></span><small><?= round($f['size'] / 1024) ?> KB<?= image_in_use($f['file']) ? ' · in use' : (!empty($f['bundled']) ? ' · built-in' : '') ?></small>
   <button type="button" class="linkbtn small" data-copy="<?= e(abs_url(upload_url($f['file']))) ?>">Copy URL</button>
   <?php if (!$used): ?><form method="post" action="<?= e(aurl('media', ['a' => 'delete'])) ?>" onsubmit="return confirm('Delete this image permanently?')"><?= csrf_field() ?><input type="hidden" name="file" value="<?= e($f['file']) ?>"><button class="linkbtn bad small">Delete</button></form><?php endif; ?>
   </figcaption></figure>
@@ -315,9 +316,9 @@ function sec_media(string $a): void {
 }
 function image_in_use(string $f): array {
     $where = [];
-    foreach (store_get('pages', []) as $p) if (($p['image'] ?? '') === $f || ($p['seo']['og_image'] ?? '') === $f || strpos($p['body'] ?? '', '/uploads/' . $f) !== false) $where[] = 'page "' . $p['title'] . '"';
-    foreach (store_get('courses', []) as $c) if (($c['image'] ?? '') === $f || ($c['seo']['og_image'] ?? '') === $f || strpos($c['body'] ?? '', '/uploads/' . $f) !== false) $where[] = 'course "' . $c['title'] . '"';
-    foreach (store_get('posts', []) as $p) if (($p['image'] ?? '') === $f || ($p['seo']['og_image'] ?? '') === $f || strpos($p['body'] ?? '', '/uploads/' . $f) !== false) $where[] = 'post "' . $p['title'] . '"';
+    foreach (store_get('pages', []) as $p) if (($p['image'] ?? '') === $f || ($p['seo']['og_image'] ?? '') === $f || (strpos($p['body'] ?? '', '/uploads/' . $f) !== false || strpos($p['body'] ?? '', '/media/' . $f) !== false)) $where[] = 'page "' . $p['title'] . '"';
+    foreach (store_get('courses', []) as $c) if (($c['image'] ?? '') === $f || ($c['seo']['og_image'] ?? '') === $f || (strpos($c['body'] ?? '', '/uploads/' . $f) !== false || strpos($c['body'] ?? '', '/media/' . $f) !== false)) $where[] = 'course "' . $c['title'] . '"';
+    foreach (store_get('posts', []) as $p) if (($p['image'] ?? '') === $f || ($p['seo']['og_image'] ?? '') === $f || (strpos($p['body'] ?? '', '/uploads/' . $f) !== false || strpos($p['body'] ?? '', '/media/' . $f) !== false)) $where[] = 'post "' . $p['title'] . '"';
     foreach (store_get('gallery', []) as $g) if ($g['image'] === $f) { $where[] = 'gallery'; break; }
     if (setting('seo.default_og_image') === $f) $where[] = 'SEO settings';
     if (setting('logo') === $f) $where[] = 'logo';
