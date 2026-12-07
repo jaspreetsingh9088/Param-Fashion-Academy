@@ -1,0 +1,5 @@
+# Live content and private data (created on the server)
+data/*.json
+data/*.tmp
+data/.write.lock
+.DS_Store
